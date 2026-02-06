@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Will you be my Valentine?</title>
+  <style>
+    :root{
+      --bg: #fff0f4;
+      --card: #ffffff;
+      --accent: #ff6b81;
+      --accent-dark: #d94864;
+      --muted: #6b6b6b;
+      --radius: 18px;
+      --shadow: 0 8px 30px rgba(216,72,100,0.12);
+    }
+    /* sensible defaults for mobile responsiveness */
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;overflow-x:hidden}
+    body{
+      background: radial-gradient(circle at 10% 10%, #fff6f9 0%, var(--bg) 40%), linear-gradient(180deg,#ffeef1 0%, #fff0f4 100%);
+      display:flex;align-items:center;justify-content:center;padding:clamp(16px,4vw,32px);
+      color:#3a2f2f;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+    .card{
+      width:min(94%,920px);max-width:920px;background:var(--card);border-radius:calc(var(--radius) + 6px);box-shadow:var(--shadow);padding:clamp(20px,4vw,48px);position:relative;overflow:hidden;margin:0 auto;display:flex;flex-direction:column;align-items:center;
+    }
+    h1{
+      margin:0 0 12px 0;font-size:clamp(28px,4.5vw,48px);line-height:1.02;color:var(--accent-dark)
+    }
+    p.lead{margin:0 0 28px 0;color:var(--muted);font-size:clamp(14px,1.5vw,18px)}
+
+    /* Buttons area */
+    .stage{min-height:260px;position:relative;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,245,247,0.6));display:flex;align-items:center;justify-content:center;padding:12px 8px}
+    @media (max-width:520px){.stage{min-height:220px;padding:8px}}
+
+    .buttons{
+      position:relative;width:100%;height:100%;
+    }
+
+    .btn{
+      position:fixed; /* keep fixed so they remain in viewport */
+      display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:clamp(10px,3vw,14px) clamp(14px,5vw,20px);border-radius:999px;border:none;font-weight:700;cursor:pointer;user-select:none;transition:transform 280ms cubic-bezier(.22,.9,.32,1), left 420ms ease, top 420ms ease, box-shadow 200ms ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      will-change:left,top,transform;
+      font-size:clamp(14px,3vw,18px);max-width:88vw;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+    }
+    .btn:active{transform:scale(0.98)}
+    .yes{background:linear-gradient(135deg,var(--accent) 0%, #ff8097 100%);color:white}
+    .no{background:transparent;border:2px solid var(--accent);color:var(--accent);
+      backdrop-filter: blur(4px);background-clip:padding-box
+    }
+
+    /* Celebration overlay */
+    .overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(255,92,121,0.95), rgba(255,201,217,0.96));display:flex;align-items:center;justify-content:center;flex-direction:column;z-index:9999;opacity:0;pointer-events:none;transition:opacity 350ms ease;padding:20px}
+    .overlay.show{opacity:1;pointer-events:auto}
+    .overlay .message{color:white;text-align:center;padding:24px;border-radius:20px}
+    .overlay h2{font-size:clamp(28px,6vw,56px);margin:0 0 8px}
+    .overlay p{margin:0 0 18px;font-size:clamp(16px,3vw,20px);opacity:0.95}
+
+    /* floating hearts */
+    .heart{
+      position:fixed;pointer-events:none;z-index:10000;font-size:20px;will-change:transform,opacity;animation:floatUp linear forwards;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.06));
+    }
+    @keyframes floatUp{
+      0%{transform:translateY(0) scale(0.9);opacity:1}
+      100%{transform:translateY(-140vh) scale(1.2);opacity:0}
+    }
+
+    /* small helper */
+    .hint{font-size:13px;color:#8b6b73;margin-top:12px}
+
+    /* footer */
+    .footer{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:18px;color:var(--muted);font-size:13px}
+
+    /* smaller screens tweaks */
+    @media (max-width:420px){
+      .card{padding:16px}
+      h1{font-size:clamp(20px,6vw,34px)}
+      .hint{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <h1>Will you be my Valentine?</h1>
+    <p class="lead">Pick one — but be warned, one of these buttons has a mind of its own 💕</p>
+
+    <div class="stage" aria-hidden="false">
+      <div class="buttons" id="buttons">
+        <!-- Buttons are absolutely positioned via JS -->
+        <button class="btn yes" id="yesBtn" aria-label="Yes, I'll be your Valentine">Yes ❤️</button>
+        <button class="btn no" id="noBtn" aria-label="No, not my Valentine">No 💔</button>
+      </div>
+    </div>
+
+    <div class="hint">Tip: Try to tap the No button — it's playful, not mean.</div>
+    <div class="footer">Made with soft ❤️ and a little mischief</div>
+  </div>
+
+  <div class="overlay" id="overlay" aria-hidden="true">
+    <div class="message" role="dialog" aria-modal="true">
+      <h2>Yes! 💖</h2>
+      <p>You filled my heart with sunshine. Be my Valentine today and every day.</p>
+      <button id="closeOverlay" class="btn yes" style="font-size:16px;padding:12px 18px;margin-top:10px">Celebrate together</button>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const overlay = document.getElementById('overlay');
+    const closeOverlay = document.getElementById('closeOverlay');
+
+    // initial placement
+    function placeInitial(){
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      // yes on left bottom-ish, no on right center-ish
+      setPos(yesBtn, vw*0.28, vh*0.62);
+      setPos(noBtn, vw*0.66, vh*0.5);
+    }
+
+    function setPos(el, x, y){
+      // keep within bounds (simple clamping)
+      const pad = 12;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const maxX = window.innerWidth - w - pad;
+      const maxY = window.innerHeight - h - pad;
+      const nx = Math.min(maxX, Math.max(pad, x));
+      const ny = Math.min(maxY, Math.max(pad, y));
+      el.style.left = nx + 'px';
+      el.style.top = ny + 'px';
+    }
+
+    // Move the No button to a random position
+    function moveNoButton(ev){
+      // compute random point with some bias away from the pointer
+      const pad = 20;
+      const w = noBtn.offsetWidth;
+      const h = noBtn.offsetHeight;
+      const maxX = window.innerWidth - w - pad;
+      const maxY = window.innerHeight - h - pad;
+
+      // try to move away from the event coordinates
+      let ex = (ev && ev.clientX) || (window.innerWidth/2);
+      let ey = (ev && ev.clientY) || (window.innerHeight/2);
+
+      // pick candidate positions until distance is decent
+      let nx, ny, attempts=0;
+      do{
+        // random with slight bias: push away from pointer
+        const randX = Math.random();
+        const randY = Math.random();
+        nx = (randX * maxX);
+        ny = (randY * maxY);
+        attempts++;
+        const dx = nx - ex; const dy = ny - ey; const dist = Math.sqrt(dx*dx + dy*dy);
+        if(dist > Math.min(window.innerWidth, window.innerHeight)*0.22 || attempts>8) break;
+      } while(attempts<12);
+
+      // animate by setting left/top — CSS transition handles smooth movement
+      setPos(noBtn, nx, ny);
+      // also add a tiny random rotation/transform for playful effect
+      noBtn.style.transform = `translateZ(0) rotate(${(Math.random()-0.5)*10}deg)`;
+      // reset transform after transition
+      clearTimeout(noBtn._resetT);
+      noBtn._resetT = setTimeout(()=>{ noBtn.style.transform = 'translateZ(0)'; }, 420);
+    }
+
+    // Prevent clicking No; when clicked rapidly, move and prevent default action
+    noBtn.addEventListener('click', (e)=>{ e.preventDefault(); moveNoButton(e); });
+
+    // On hover or focus or touch start - move the button
+    ['mouseenter','mouseover','focus'].forEach(evt => noBtn.addEventListener(evt, moveNoButton));
+    // touchstart for mobile
+    noBtn.addEventListener('touchstart', function(e){ moveNoButton(e.touches && e.touches[0]); e.preventDefault(); }, {passive:false});
+
+    // Accessibility: if focused by keyboard, move it away
+    noBtn.addEventListener('focus', (e)=>{ moveNoButton(e); });
+
+    // Also add window resize handler to keep buttons visible
+    window.addEventListener('resize', ()=>{ // reposition if offscreen
+      // if overlay visible, skip
+      if(overlay.classList.contains('show')) return;
+      placeInitial();
+    });
+
+    // Yes button: show overlay and trigger celebration
+    yesBtn.addEventListener('click', async ()=>{
+      showCelebration();
+      // small pleasant tone using WebAudio (optional, user gesture triggered so allowed)
+      try{ playChime(); }catch(e){}
+    });
+
+    closeOverlay.addEventListener('click', ()=>{
+      hideCelebration();
+    });
+
+    // Show overlay with hearts
+    function showCelebration(){
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden','false');
+      makeHearts(20);
+      // subtle page scroll lock
+      document.documentElement.style.overflow = 'hidden';
+    }
+
+    function hideCelebration(){
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden','true');
+      document.documentElement.style.overflow = '';
+    }
+
+    // generate floating hearts
+    function makeHearts(n){
+      for(let i=0;i<n;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        h.textContent = ['💖','💗','❤️','💕'][Math.floor(Math.random()*4)];
+        const size = 12 + Math.random()*34;
+        h.style.fontSize = size+'px';
+        h.style.left = (Math.random()*100)+'vw';
+        h.style.top = (window.innerHeight + Math.random()*40)+'px';
+        const dur = 6 + Math.random()*6;
+        h.style.animationDuration = dur+'s';
+        h.style.opacity = Math.random()*0.9 + 0.2;
+        document.body.appendChild(h);
+        // remove when done
+        setTimeout(()=>{ h.remove(); }, (dur*1000)+500);
+      }
+    }
+
+    // small chime sound on yes click
+    function playChime(){
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = 780;
+      g.gain.value = 0.0001;
+      o.connect(g);
+      g.connect(ctx.destination);
+      // ramp up then down
+      g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+      o.start();
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
+      o.stop(ctx.currentTime + 1.2);
+    }
+
+    // On page load
+    window.addEventListener('load', ()=>{
+      placeInitial();
+      // tiny friendly nudge: move no once after a delay
+      setTimeout(()=>{ moveNoButton(); }, 900);
+    });
+
+    // Small keyboard trap prevention: if user tabs to No and presses Enter, move it
+    noBtn.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' || e.key === ' ') { e.preventDefault(); moveNoButton(); }
+    });
+
+    // Make yes button slightly bouncy to attract click
+    setInterval(()=>{
+      yesBtn.animate([
+        { transform: 'translateY(0)' },
+        { transform: 'translateY(-6px)' },
+        { transform: 'translateY(0)' }
+      ], { duration: 2000 + Math.random()*1200, iterations: 1 });
+    }, 4200);
+
+  </script>
+</body>
+</html>
